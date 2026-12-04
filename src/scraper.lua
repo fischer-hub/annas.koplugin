@@ -259,6 +259,24 @@ local BROWSER_HEADERS = {
     ["Accept-Language"] = "en-US,en;q=0.9",
 }
 
+-- libgen's web server answers browser-style User-Agents (and curl's default)
+-- with a bare "Welcome to nginx!" stub page - for searches and for the
+-- ads.php download pages alike - and only serves real pages to short ones
+-- like "Mozilla/5.0". Anna's Archive wants the full browser fingerprint
+-- above, so only libgen requests get this one.
+local LIBGEN_HEADERS = {}
+for key, value in pairs(BROWSER_HEADERS) do
+    LIBGEN_HEADERS[key] = value
+end
+LIBGEN_HEADERS["User-Agent"] = "Mozilla/5.0"
+
+local function headers_for(url)
+    if url:match("^https?://[^/]*libgen%.") then
+        return LIBGEN_HEADERS
+    end
+    return BROWSER_HEADERS
+end
+
 -- Build a headers table's worth of curl -H (or wget --header=) flags, so
 -- each fetch tier's request-building code doesn't restate every header by hand.
 local function curl_header_args(headers)
@@ -317,7 +335,7 @@ local function fetch_with_lua_socket(url, timeout)
     local res, code, response_headers, status = http.request{
         url = url,
         method = "GET",
-        headers = BROWSER_HEADERS,
+        headers = headers_for(url),
         sink = ltn12.sink.table(response_body),
         redirect = true,
     }
@@ -348,7 +366,7 @@ local function fetch_with_external_command(url, timeout)
         print('=== Using curl')
         local http_code_marker = "___CURL_HTTP_CODE___:"
         local curl_cmd = 'curl -L -s --compressed --max-time ' .. timeout .. ' '
-            .. curl_header_args(BROWSER_HEADERS) .. ' '
+            .. curl_header_args(headers_for(url)) .. ' '
             .. '-w "' .. http_code_marker .. '%{http_code}" '
             .. shell_quote(url) .. ' 2>&1'
         print(curl_cmd)
@@ -387,7 +405,7 @@ local function fetch_with_external_command(url, timeout)
         local cmd = string.format('wget -q -O %s --timeout=%d --tries=1 %s %s 2>&1; echo "___WGET_EXIT___:$?"',
             shell_quote(temp_file),
             timeout,
-            wget_header_args(BROWSER_HEADERS),
+            wget_header_args(headers_for(url)),
             shell_quote(url))
         local handle = io.popen(cmd)
         local wget_exit = nil
@@ -436,14 +454,15 @@ local function fetch_with_api(url, timeout)
 
     -- Try progressively richer header configurations for compatibility: some
     -- KOReader network backends are pickier about extra headers than others.
+    local base_headers = headers_for(url)
     local full_headers = { ["Host"] = hostname }
-    for key, value in pairs(BROWSER_HEADERS) do
+    for key, value in pairs(base_headers) do
         full_headers[key] = value
     end
 
     local header_configs = {
-        { ["User-Agent"] = BROWSER_HEADERS["User-Agent"] }, -- Minimal headers
-        BROWSER_HEADERS,                                    -- Standard headers
+        { ["User-Agent"] = base_headers["User-Agent"] }, -- Minimal headers
+        base_headers,                                    -- Standard headers
         full_headers,                                       -- Full headers with hostname
     }
 
