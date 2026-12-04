@@ -1004,7 +1004,10 @@ local function sort_by_relevance(books, query)
     end
 end
 
-local LIBGEN_PAGE_SIZE = 100
+-- libgen caps a results page at 25 rows no matter what "res" asks for
+local LIBGEN_PAGE_SIZE = 25
+-- pages read when no language/format filter is set (4 x 25 = 100 results)
+local LIBGEN_UNFILTERED_PAGES = 4
 -- when paging through filtered results, stop once this many matches are in
 local LIBGEN_ENOUGH_MATCHES = 100
 
@@ -1053,8 +1056,8 @@ local function libgen_search(query)
     end
     local path = "/index.php?" .. table.concat(params, "&")
 
-    -- without filters, one page of 100 results is plenty
-    local max_pages = 1
+    -- without filters, a few pages (about 100 results) are plenty
+    local max_pages = LIBGEN_UNFILTERED_PAGES
     if has_search_filters() then
         max_pages = Config and Config.getLibgenMaxPages() or 5
     end

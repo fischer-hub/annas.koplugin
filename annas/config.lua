@@ -24,10 +24,10 @@ Config.SUPPORTED_LIBGEN_TOPICS = {
 }
 
 -- libgen can't filter by language or format itself, so with those filters
--- set the plugin pages through results (100 per page) and filters locally.
-Config.LIBGEN_MAX_PAGES_DEFAULT = 5
+-- set the plugin pages through results (25 per page) and filters locally.
+Config.LIBGEN_MAX_PAGES_DEFAULT = 8
 Config.LIBGEN_MAX_PAGES_MIN = 1
-Config.LIBGEN_MAX_PAGES_MAX = 20
+Config.LIBGEN_MAX_PAGES_MAX = 40
 
 Config.DEFAULT_DOWNLOAD_DIR_FALLBACK = G_reader_settings:readSetting("home_dir")
              or require("apps/filemanager/filemanagerutil").getDefaultDir()

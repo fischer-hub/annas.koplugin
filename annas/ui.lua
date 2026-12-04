@@ -205,7 +205,7 @@ function Ui.showLibgenMaxPagesDialog()
     local SpinWidget = require("ui/widget/spinwidget")
     local widget = SpinWidget:new{
         title_text = T("Max. result pages to filter"),
-        info_text = T("Library Genesis can't filter by language or format itself, so with those filters set, the plugin reads up to this many pages of 100 results and keeps the matches. More pages find more matches for narrow filters, but each page adds about a second."),
+        info_text = T("Library Genesis can't filter by language or format itself, so with those filters set, the plugin reads up to this many pages of 25 results and keeps the matches. More pages find more matches for narrow filters, but each page adds about a second."),
         value = Config.getLibgenMaxPages(),
         value_min = Config.LIBGEN_MAX_PAGES_MIN,
         value_max = Config.LIBGEN_MAX_PAGES_MAX,
