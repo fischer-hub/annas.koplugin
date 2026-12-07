@@ -68,6 +68,33 @@ function Ui.showLoadingMessage(text)
     return message
 end
 
+-- Shows a "loading" dialog with a Cancel button. The returned widget is meant to
+-- be handed to Trapper:dismissableRunInSubprocess(), which installs a
+-- `dismiss_callback` on it; tapping Cancel invokes that callback.
+function Ui.showCancellableLoadingMessage(text)
+    local dialog
+    dialog = ButtonDialog:new{
+        title = text,
+        title_align = "center",
+        buttons = {
+            {
+                {
+                    text = T("Cancel"),
+                    callback = function()
+                        if dialog.dismiss_callback then
+                            dialog.dismiss_callback()
+                        end
+                        UIManager:close(dialog)
+                    end,
+                },
+            },
+        },
+    }
+    UIManager:show(dialog)
+    UIManager:forceRePaint()
+    return dialog
+end
+
 function Ui.closeMessage(message_widget)
     if message_widget then
         if type(message_widget.close) == "function" then
@@ -178,7 +205,7 @@ function Ui.showLibgenMaxPagesDialog()
     local SpinWidget = require("ui/widget/spinwidget")
     local widget = SpinWidget:new{
         title_text = T("Max. result pages to filter"),
-        info_text = T("Library Genesis can't filter by language or format itself, so with those filters set, the plugin reads up to this many pages of 100 results and keeps the matches. More pages find more matches for narrow filters, but each page adds about a second."),
+        info_text = T("Library Genesis can't filter by language or format itself, so with those filters set, the plugin reads up to this many pages of 25 results and keeps the matches. More pages find more matches for narrow filters, but each page adds about a second."),
         value = Config.getLibgenMaxPages(),
         value_min = Config.LIBGEN_MAX_PAGES_MIN,
         value_max = Config.LIBGEN_MAX_PAGES_MAX,
